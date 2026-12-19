@@ -1,0 +1,204 @@
+export type VerdictType =
+  | 'bestaetigt'
+  | 'differenziert'
+  | 'praxismodell'
+  | 'korrigiert';
+
+export type Chronotype = 'frueh' | 'normal' | 'spaet';
+export type ThemePreference = 'system' | 'light' | 'dark';
+export type MainTab = 'heute' | 'wissen' | 'praxis' | 'faktencheck' | 'profil';
+export type PracticeSection = 'timer' | 'recall' | 'habits' | 'leben';
+
+export type LinkedTool =
+  | { tab: 'praxis'; section: PracticeSection; timerMode?: TimerMode; label: string }
+  | { tab: 'heute'; anchor?: string; label: string };
+
+export interface Category {
+  id: string;
+  name: string;
+  shortName: string;
+  description: string;
+  iconName: string;
+}
+
+export interface SourceVideo {
+  title: string;
+  videoId: string;
+}
+
+export interface Citation {
+  id: string;
+  authors: string;
+  year: number;
+  title: string;
+  journal: string;
+  finding: string;
+  url?: string;
+}
+
+export interface KnowledgeModule {
+  id: string;
+  categoryId: string;
+  title: string;
+  subtitle: string;
+  readMinutes: number;
+  verdict: VerdictType;
+  verdictLabel: string;
+  sourceVideos: SourceVideo[];
+  videoSummary: string;
+  factCheckSummary: string;
+  factCheckPoints: string[];
+  actionSteps: string[];
+  linkedTool?: LinkedTool;
+  citationIds: string[];
+  keywords: string[];
+}
+
+export interface MythComparison {
+  id: string;
+  topic: string;
+  verdict: VerdictType;
+  claim: string;
+  reality: string;
+  practicalTakeaway: string;
+  sourceLabel: string;
+  moduleId: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  moduleId: string;
+}
+
+export interface Flashcard {
+  id: string;
+  front: string;
+  back: string;
+  deck: string;
+  interval: number; // days
+  easeFactor: number;
+  repetitions: number;
+  dueDate: string; // ISO date YYYY-MM-DD
+  isStarter?: boolean;
+  moduleId?: string;
+}
+
+export interface PalaceAnchor {
+  id: string;
+  position: number;
+  location: string;
+  item: string;
+  imagery: string;
+}
+
+export interface MemoryPalace {
+  id: string;
+  title: string;
+  description: string;
+  anchors: PalaceAnchor[];
+  createdAt: string;
+}
+
+export type HabitComplexity = 'einfach' | 'mittel' | 'komplex';
+
+export interface Habit {
+  id: string;
+  name: string;
+  cue: string;
+  complexity: HabitComplexity;
+  logs: string[]; // YYYY-MM-DD completed dates
+  createdAt: string;
+}
+
+export interface ImpactTask {
+  id: string;
+  title: string;
+  impact: 1 | 2 | 3;
+  energy: 1 | 2 | 3;
+  isVip: boolean;
+  done: boolean;
+  createdAt: string;
+}
+
+export interface Supergoal {
+  title: string;
+  milestone7d: string;
+  deadlineDate: string; // YYYY-MM-DD
+  completed: boolean;
+  updatedAt: string;
+}
+
+export interface DailyCheckin {
+  date: string; // YYYY-MM-DD
+  morningLight: boolean;
+  morningMove: boolean;
+  vipFirst: boolean;
+  recoveryDetachment: boolean;
+  recoveryRelaxation: boolean;
+  recoveryMastery: boolean;
+  recoveryControl: boolean;
+  brainDump: string;
+  thoughtEvening: string;
+  thoughtMorning: string;
+}
+
+export type TimerMode = 'focus' | 'nap' | 'hypnagogic' | 'urge' | 'workout' | 'plank';
+
+export interface StudySession {
+  id: string;
+  mode: TimerMode;
+  durationSeconds: number;
+  note?: string;
+  completedAt: string;
+}
+
+export interface RewardOption {
+  id: string;
+  label: string;
+}
+
+export interface EmergencyKit {
+  step1: string;
+  step2: string;
+  step3: string;
+  step4: string;
+}
+
+export interface ModuleProgress {
+  read: boolean;
+  bookmarked: boolean;
+  note: string;
+  updatedAt: string;
+}
+
+export interface AppSettings {
+  displayName: string;
+  theme: ThemePreference;
+  chronotype: Chronotype;
+  birthYear: number;
+  installBannerDismissed: boolean;
+}
+
+export interface AppState {
+  schemaVersion: number;
+  updatedAt: string;
+  settings: AppSettings;
+  supergoal: Supergoal;
+  tasks: ImpactTask[];
+  checkins: Record<string, DailyCheckin>;
+  progress: Record<string, ModuleProgress>;
+  cards: Flashcard[];
+  palaces: MemoryPalace[];
+  habits: Habit[];
+  paperclips: number;
+  rewards: RewardOption[];
+  sessions: StudySession[];
+  emergencyKit: EmergencyKit;
+  quizBestScore: number | null;
+  plankBestSeconds: number;
+  hypnagogicNotes: { id: string; problem: string; insight: string; createdAt: string }[];
+}

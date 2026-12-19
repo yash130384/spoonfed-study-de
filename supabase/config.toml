@@ -1,0 +1,22 @@
+project_id = "lernkompass-spoonfed-de"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "https://study.dragonhouse.space"
+additional_redirect_urls = [
+  "http://localhost:5173",
+  "http://localhost:4173",
+  "https://study.dragonhouse.space"
+]
+enable_signup = true
