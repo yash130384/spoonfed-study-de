@@ -1,9 +1,14 @@
 import { FlashcardLab } from '../components/FlashcardLab';
 import { FocusTimerSuite } from '../components/FocusTimerSuite';
+import { TrainingLab } from '../components/TrainingLab';
+import { WeightLab } from '../components/WeightLab';
 import { HabitTracker } from '../components/HabitTracker';
 import { LifeWeeksView } from '../components/LifeWeeksView';
+import { useState } from 'react';
 import type {
   AppState,
+  FitState,
+  WorkoutLogEntry,
   HabitComplexity,
   PracticeSection,
   TimerMode,
@@ -30,6 +35,8 @@ interface PracticeViewProps {
   onAddReward: (label: string) => void;
   onDeleteReward: (id: string) => void;
   onUpdateBirthYear: (year: number) => void;
+  onChangeFit: (patch: Partial<FitState>) => void;
+  onLogWorkout: (entry: Omit<WorkoutLogEntry, 'id'>) => void;
 }
 
 export function PracticeView({
@@ -53,7 +60,10 @@ export function PracticeView({
   onAddReward,
   onDeleteReward,
   onUpdateBirthYear,
+  onChangeFit,
+  onLogWorkout,
 }: PracticeViewProps) {
+  const [fitTab, setFitTab] = useState<'training' | 'abnehmen'>('training');
   return (
     <>
       <header className="page-heading">
@@ -65,10 +75,11 @@ export function PracticeView({
         </p>
       </header>
 
-      <div className="segmented" role="tablist" aria-label="Praxis-Bereiche">
+      <div className="segmented" style={{ gridTemplateColumns: 'repeat(5, 1fr)' }} role="tablist" aria-label="Praxis-Bereiche">
         {(
           [
             { id: 'timer', label: 'Timer' },
+            { id: 'fit', label: 'Fit' },
             { id: 'recall', label: 'Karten' },
             { id: 'habits', label: 'Habits' },
             { id: 'leben', label: 'Leben' },
@@ -86,6 +97,24 @@ export function PracticeView({
           </button>
         ))}
       </div>
+
+      {section === 'fit' && (
+        <>
+          <div className="segmented cols-2" role="tablist" aria-label="Fit-Bereiche" style={{ marginBottom: 12 }}>
+            <button type="button" role="tab" aria-selected={fitTab === 'training'} className={fitTab === 'training' ? 'active' : ''} onClick={() => setFitTab('training')}>
+              Training
+            </button>
+            <button type="button" role="tab" aria-selected={fitTab === 'abnehmen'} className={fitTab === 'abnehmen' ? 'active' : ''} onClick={() => setFitTab('abnehmen')}>
+              Abnehmen
+            </button>
+          </div>
+          {fitTab === 'training' ? (
+            <TrainingLab fit={state.fit} onChange={onChangeFit} onLogWorkout={onLogWorkout} />
+          ) : (
+            <WeightLab fit={state.fit} onChange={onChangeFit} />
+          )}
+        </>
+      )}
 
       {section === 'timer' && (
         <FocusTimerSuite

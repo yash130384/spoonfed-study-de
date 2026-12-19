@@ -80,3 +80,11 @@ Verbinde das GitHub-Repository yash130384/spoonfed-study-de mit meinen lokalen M
 3. Cloudflare MCP: CNAME "study" -> cname.vercel-dns.com (DNS only) anlegen, ohne den Apex dragonhouse.space (LCARS-Terminal) anzufassen.
 4. Anschließend die Live-URL, manifest.webmanifest, sw.js und Supabase-Auth kurz prüfen.
 ```
+
+## E-Mail-Bestätigung abschalten (Supabase)
+
+Lokal ist sie in `supabase/config.toml` bereits aus (`[auth.email] enable_confirmations = false`).
+Für das **gehostete** Supabase-Projekt muss die Einstellung zusätzlich im Dashboard gesetzt werden
+(Authentication → Providers → Email → „Confirm email“ **aus**) bzw. per Supabase-MCP / Management-API
+(`mailer_autoconfirm: true`). Bereits angelegte, unbestätigte Nutzer können im Dashboard unter
+Authentication → Users manuell bestätigt werden.

@@ -22,11 +22,11 @@ const MODE_LABELS: { id: TimerMode; label: string }[] = [
 ];
 
 const WORKOUT_STATIONS = [
-  { name: 'Kniebeugen / Ausfallschritte', hint: 'Unterkörper & Knochenreserve (saubere Tiefe)', seconds: 120 },
-  { name: 'Liegestütze (ggf. Wand / Knie)', hint: 'Brust, Schultern & Rumpfspannung', seconds: 120 },
-  { name: 'Rudern / Rückenstrecker', hint: 'Zugkette & aufrechte Haltung', seconds: 120 },
-  { name: 'Einbeinstand / Balance', hint: 'Reflexive Kraft & Sturzprophylaxe', seconds: 120 },
-  { name: 'Lockeres Intervall / Hampelmann', hint: 'Puls hoch, Kreislauf & BDNF-Impuls', seconds: 120 },
+  { name: 'Jungle Monkey: Klimmzug · Dead Hang · Knieheben', hint: 'Rücken, Bizeps, Griffkraft', seconds: 120 },
+  { name: 'Thick Thighs Matter: Split Squat · Mountain Climbers', hint: 'Beine & Cardio', seconds: 120 },
+  { name: 'The Dive: Pike-Liegestütz · Seitstütz mit Seestern', hint: 'Schultern & seitlicher Rumpf', seconds: 120 },
+  { name: 'The Backpack: Horizontales Rudern · Hamstring Curls', hint: 'Mittlerer Rücken & Beinbeuger', seconds: 120 },
+  { name: 'Burpees', hint: 'Ganzkörper & Herz-Kreislauf', seconds: 120 },
 ];
 
 function formatClock(totalSeconds: number): string {

@@ -10,7 +10,7 @@ Eine 100 % deutschsprachige, offline-fähige **Mobile-First Progressive Web App 
    - **Impact-Energy-Matrix** mit VIP-Aufgabe #1 und Energie-Empfehlung
    - **Tages-Check-in**: Morgen-Domino, 4 Säulen der Erholung (Sonnentag & Fritz 2007), **5-Min-Brain-Dump** (Scullin et al. 2018) & Thought Sandwich
    - **Notfall-Kit** (Header-Button): 4 anpassbare Schritte + 60-Sek-Atemreset
-2. **Wissen** (8 Säulen · **29 Module**):
+2. **Wissen** (8 Säulen · **30 Module**):
    - Live-Suche, Kategorie-Chips & Filter nach Faktencheck-Urteil (`Stark belegt`, `Differenziert`, `Praxismodell`, `Korrigiert`, `Lesezeichen`)
    - Jedes Modul zeigt: Zusammenfassung + Original-YouTube-Links, wissenschaftlichen Faktencheck, konkrete Umsetzungsschritte, Primärquellen & persönliche Notiz
    - **Faktencheck-Quiz** (14 Fragen mit sofortiger Erklärung nach jeder Antwort)

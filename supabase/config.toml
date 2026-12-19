@@ -20,3 +20,8 @@ additional_redirect_urls = [
   "https://study.dragonhouse.space"
 ]
 enable_signup = true
+
+[auth.email]
+# E-Mail-Bestätigung bewusst AUS: Nutzer sind nach der Registrierung sofort angemeldet.
+enable_signup = true
+enable_confirmations = false

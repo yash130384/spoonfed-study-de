@@ -68,12 +68,17 @@ export function ProfileView({
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         setAuthMsg(error ? error.message : 'Erfolgreich angemeldet.');
       } else {
-        const { error } = await supabase.auth.signUp({ email, password });
-        setAuthMsg(
-          error
-            ? error.message
-            : 'Konto angelegt! Bitte prüfe ggf. deine Bestätigungs-E-Mail.'
-        );
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) {
+          setAuthMsg(error.message);
+        } else if (data.session) {
+          setAuthMsg('Konto angelegt und angemeldet.');
+        } else {
+          // Nur wenn im Supabase-Dashboard die E-Mail-Bestätigung noch aktiv ist
+          setAuthMsg(
+            'Konto angelegt. Falls du nicht automatisch angemeldet bist, melde dich jetzt mit E-Mail und Passwort an. (Admin-Hinweis: In Supabase unter Authentication → Providers → Email „Confirm email“ ausschalten.)'
+          );
+        }
       }
     } finally {
       setAuthBusy(false);
