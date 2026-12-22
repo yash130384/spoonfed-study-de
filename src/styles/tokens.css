@@ -24,6 +24,19 @@
   --accent-secondary-soft: hsl(20, 88%, 93%);
   --accent-secondary-ink: hsl(16, 82%, 34%);
 
+  /* 3-Säulen-Akzente (WCAG AA+) */
+  --pillar-koerper: hsl(14, 72%, 42%);
+  --pillar-koerper-soft: hsl(14, 78%, 94%);
+  --pillar-koerper-ink: hsl(14, 72%, 28%);
+
+  --pillar-gesundheit: hsl(164, 68%, 32%);
+  --pillar-gesundheit-soft: hsl(164, 52%, 91%);
+  --pillar-gesundheit-ink: hsl(164, 72%, 20%);
+
+  --pillar-mental: hsl(232, 52%, 48%);
+  --pillar-mental-soft: hsl(232, 65%, 94%);
+  --pillar-mental-ink: hsl(232, 56%, 30%);
+
   --bg-glow: radial-gradient(circle at 12% 0%, hsla(168, 70%, 50%, 0.08), transparent 42%),
     radial-gradient(circle at 88% 8%, hsla(18, 86%, 58%, 0.08), transparent 38%);
 
@@ -93,6 +106,18 @@
   --accent-secondary-soft: hsla(28, 72%, 55%, 0.16);
   --accent-secondary-ink: hsl(28, 82%, 76%);
 
+  --pillar-koerper: hsl(14, 78%, 62%);
+  --pillar-koerper-soft: hsla(14, 74%, 52%, 0.18);
+  --pillar-koerper-ink: hsl(14, 84%, 78%);
+
+  --pillar-gesundheit: hsl(164, 56%, 52%);
+  --pillar-gesundheit-soft: hsla(164, 54%, 44%, 0.18);
+  --pillar-gesundheit-ink: hsl(164, 62%, 74%);
+
+  --pillar-mental: hsl(232, 74%, 68%);
+  --pillar-mental-soft: hsla(232, 68%, 58%, 0.2);
+  --pillar-mental-ink: hsl(232, 82%, 82%);
+
   --verdict-bestaetigt-bg: hsla(152, 48%, 38%, 0.22);
   --verdict-bestaetigt-ink: hsl(150, 58%, 74%);
   --verdict-bestaetigt-dot: hsl(150, 58%, 56%);
@@ -139,6 +164,18 @@
     --accent-secondary: hsl(28, 78%, 62%);
     --accent-secondary-soft: hsla(28, 72%, 55%, 0.16);
     --accent-secondary-ink: hsl(28, 82%, 76%);
+
+    --pillar-koerper: hsl(14, 78%, 62%);
+    --pillar-koerper-soft: hsla(14, 74%, 52%, 0.18);
+    --pillar-koerper-ink: hsl(14, 84%, 78%);
+
+    --pillar-gesundheit: hsl(164, 56%, 52%);
+    --pillar-gesundheit-soft: hsla(164, 54%, 44%, 0.18);
+    --pillar-gesundheit-ink: hsl(164, 62%, 74%);
+
+    --pillar-mental: hsl(232, 74%, 68%);
+    --pillar-mental-soft: hsla(232, 68%, 58%, 0.2);
+    --pillar-mental-ink: hsl(232, 82%, 82%);
 
     --verdict-bestaetigt-bg: hsla(152, 48%, 38%, 0.22);
     --verdict-bestaetigt-ink: hsl(150, 58%, 74%);

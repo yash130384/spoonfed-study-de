@@ -20,6 +20,8 @@ import { WorkoutPosterPanel } from './WorkoutPosterPanel';
 
 interface FocusTimerSuiteProps {
   initialMode: TimerMode;
+  allowedModes?: TimerMode[];
+  defaultWorkoutEquipMode?: WorkoutEquipMode;
   plankBestSeconds: number;
   hypnagogicNotes: { id: string; problem: string; insight: string; createdAt: string }[];
   sessions?: StudySession[];
@@ -46,6 +48,8 @@ function formatClock(totalSeconds: number): string {
 
 export function FocusTimerSuite({
   initialMode,
+  allowedModes,
+  defaultWorkoutEquipMode,
   plankBestSeconds,
   hypnagogicNotes,
   sessions = [],
@@ -53,7 +57,14 @@ export function FocusTimerSuite({
   onSavePlankBest,
   onSaveHypnagogicNote,
 }: FocusTimerSuiteProps) {
-  const [mode, setMode] = useState<TimerMode>(initialMode);
+  const visibleModes = allowedModes
+    ? MODE_LABELS.filter((m) => allowedModes.includes(m.id))
+    : MODE_LABELS;
+  const resolvedInitialMode: TimerMode =
+    allowedModes && !allowedModes.includes(initialMode)
+      ? (visibleModes[0]?.id ?? initialMode)
+      : initialMode;
+  const [mode, setMode] = useState<TimerMode>(resolvedInitialMode);
   const [focusPreset, setFocusPreset] = useState<25 | 50 | 90>(25);
   const [napPreset, setNapPreset] = useState<10 | 20 | 90>(10);
   const [running, setRunning] = useState(false);
@@ -67,7 +78,9 @@ export function FocusTimerSuite({
 
   // 10-Min-Fit / 12-Min-Yoga Workout Poster State
   const weeklyYoga = useMemo(() => getWeeklyYogaStats(sessions), [sessions]);
-  const [workoutEquipMode, setWorkoutEquipMode] = useState<WorkoutEquipMode>('full');
+  const [workoutEquipMode, setWorkoutEquipMode] = useState<WorkoutEquipMode>(
+    defaultWorkoutEquipMode ?? 'full'
+  );
   const [singleKbWeight, setSingleKbWeight] = useState<KettlebellWeight>(16);
   const [yogaLevel, setYogaLevel] = useState<YogaLevel>('flow');
   const [yogaVariantOverride, setYogaVariantOverride] = useState<YogaFlowVariant | null>(null);
@@ -214,20 +227,22 @@ export function FocusTimerSuite({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div className="chip-scroll" role="tablist" aria-label="Timer-Modi">
-        {MODE_LABELS.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            role="tab"
-            aria-selected={mode === m.id}
-            className={`chip ${mode === m.id ? 'active' : ''}`}
-            onClick={() => switchMode(m.id)}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
+      {visibleModes.length > 1 && (
+        <div className="chip-scroll" role="tablist" aria-label="Timer-Modi">
+          {visibleModes.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === m.id}
+              className={`chip ${mode === m.id ? 'active' : ''}`}
+              onClick={() => switchMode(m.id)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <section className="card">
         <div className="card-header">

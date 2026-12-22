@@ -1,5 +1,5 @@
 import { createStarterFlashcards } from '../data/starterCards';
-import type { AppState, DailyCheckin } from '../types/app';
+import type { AppState, DailyCheckin, NutritionDay } from '../types/app';
 import { createDefaultFit, mergeFit } from './fitness';
 import { addDaysIso, formatDateIso } from './sm2';
 
@@ -19,6 +19,18 @@ export function createEmptyCheckin(date: string = formatDateIso()): DailyCheckin
     brainDump: '',
     thoughtEvening: '',
     thoughtMorning: '',
+  };
+}
+
+export function createEmptyNutritionDay(date: string = formatDateIso()): NutritionDay {
+  return {
+    date,
+    waterGlasses: 0,
+    proteinAnchor: false,
+    veggies: false,
+    wholeFoods: false,
+    noLateCaffeine: false,
+    note: '',
   };
 }
 
@@ -142,6 +154,11 @@ export function createDefaultState(): AppState {
     quizBestScore: null,
     plankBestSeconds: 0,
     fit: createDefaultFit(),
+    markLaurenLogs: [],
+    wimHofLogs: [],
+    nutritionCheckins: {
+      [today]: createEmptyNutritionDay(today),
+    },
     hypnagogicNotes: [],
   };
 }
@@ -192,6 +209,12 @@ export function mergeWithDefaults(input: Partial<AppState>): AppState {
         : 0,
     quizBestScore: typeof input.quizBestScore === 'number' ? input.quizBestScore : null,
     fit: mergeFit(input.fit),
+    markLaurenLogs: Array.isArray(input.markLaurenLogs) ? input.markLaurenLogs : defaults.markLaurenLogs,
+    wimHofLogs: Array.isArray(input.wimHofLogs) ? input.wimHofLogs : defaults.wimHofLogs,
+    nutritionCheckins:
+      input.nutritionCheckins && typeof input.nutritionCheckins === 'object'
+        ? input.nutritionCheckins
+        : defaults.nutritionCheckins,
   };
 }
 

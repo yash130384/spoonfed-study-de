@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { CITATION_MAP } from '../data/citations';
-import { CATEGORY_MAP } from '../data/knowledge';
+import { CATEGORY_MAP, PILLAR_MAP } from '../data/knowledge';
 import type { KnowledgeModule, LinkedTool, ModuleProgress } from '../types/app';
 import { VerdictBadge } from './VerdictBadge';
 
@@ -75,7 +75,12 @@ export function ModuleDetailModal({
 
         <div className="modal-body">
           <div className="page-heading">
-            <span className="page-eyebrow">{category?.name ?? 'Wissen'}</span>
+            <div className="row-wrap" style={{ gap: 8 }}>
+              <span className={`pillar-badge pillar-${module.pillar}`}>
+                {PILLAR_MAP[module.pillar].shortName}
+              </span>
+              <span className="page-eyebrow">{category?.name ?? 'Wissen'}</span>
+            </div>
             <h2 id="module-detail-title" className="page-title" style={{ fontSize: '1.42rem', fontFamily: 'var(--font-display)', lineHeight: 1.2 }}>
               {module.title}
             </h2>
@@ -130,26 +135,28 @@ export function ModuleDetailModal({
             )}
           </section>
 
-          <section className="detail-section">
-            <h3 className="card-title">Original-Videos (@spoonfedstudy)</h3>
-            <div className="check-list">
-              {module.sourceVideos.map((vid) => (
-                <a
-                  key={vid.videoId}
-                  href={`https://www.youtube.com/watch?v=${vid.videoId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="video-link-row"
-                >
-                  <span className="row-wrap" style={{ gap: 8, flexWrap: 'nowrap', minWidth: 0 }}>
-                    <PlayCircle size={18} color="var(--accent-secondary)" style={{ flexShrink: 0 }} />
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{vid.title}</span>
-                  </span>
-                  <ExternalLink size={15} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-                </a>
-              ))}
-            </div>
-          </section>
+          {module.sourceVideos.length > 0 && (
+            <section className="detail-section">
+              <h3 className="card-title">Original-Videos (@spoonfedstudy)</h3>
+              <div className="check-list">
+                {module.sourceVideos.map((vid) => (
+                  <a
+                    key={vid.videoId}
+                    href={`https://www.youtube.com/watch?v=${vid.videoId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="video-link-row"
+                  >
+                    <span className="row-wrap" style={{ gap: 8, flexWrap: 'nowrap', minWidth: 0 }}>
+                      <PlayCircle size={18} color="var(--accent-secondary)" style={{ flexShrink: 0 }} />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{vid.title}</span>
+                    </span>
+                    <ExternalLink size={15} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="detail-section">
             <h3 className="card-title">Geprüfte Primärquellen ({citations.length})</h3>

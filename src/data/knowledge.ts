@@ -1,6 +1,31 @@
-import type { Category, KnowledgeModule, VerdictType } from '../types/app';
+import type { Category, KnowledgeModule, Pillar, PillarId, VerdictType } from '../types/app';
 import { KNOWLEDGE_PART_1 } from './knowledgePart1';
 import { KNOWLEDGE_PART_2 } from './knowledgePart2';
+
+export const PILLARS: Pillar[] = [
+  {
+    id: 'koerper',
+    name: 'Körper',
+    shortName: 'Körper',
+    description: 'Bodyweight-Training nach Mark Lauren, 10-Min-Pareto-Workouts und bewusste Belastungssteuerung.',
+  },
+  {
+    id: 'gesundheit',
+    name: 'Gesundheit',
+    shortName: 'Gesundheit',
+    description: 'Alltagstaugliche Ernährung, Hydration, Wim-Hof-Atmung & Kältereize sowie Schlafphysiologie.',
+  },
+  {
+    id: 'mental',
+    name: 'Mental',
+    shortName: 'Mental',
+    description: 'Fokus, Active Recall, Spaced Repetition, Gewohnheiten, Erholung und produktive Systeme.',
+  },
+];
+
+export const PILLAR_MAP: Record<PillarId, Pillar> = Object.fromEntries(
+  PILLARS.map((p) => [p.id, p])
+) as Record<PillarId, Pillar>;
 
 export const CATEGORIES: Category[] = [
   {

@@ -1802,3 +1802,239 @@ h3.card-title {
     break-inside: avoid;
   }
 }
+
+/* ===== 3-Säulen-System & Hub ===== */
+.header-icon-active {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary-ink);
+}
+
+.pillar-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.pillar-card {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left-width: 4px;
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 160ms ease, border-color 140ms ease;
+}
+
+.pillar-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.pillar-card:active {
+  transform: scale(0.99);
+}
+
+.pillar-card.pillar-koerper {
+  border-left-color: var(--pillar-koerper);
+}
+
+.pillar-card.pillar-gesundheit {
+  border-left-color: var(--pillar-gesundheit);
+}
+
+.pillar-card.pillar-mental {
+  border-left-color: var(--pillar-mental);
+}
+
+.pillar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pillar-badge.pillar-koerper {
+  background: var(--pillar-koerper-soft);
+  color: var(--pillar-koerper-ink);
+}
+
+.pillar-badge.pillar-gesundheit {
+  background: var(--pillar-gesundheit-soft);
+  color: var(--pillar-gesundheit-ink);
+}
+
+.pillar-badge.pillar-mental {
+  background: var(--pillar-mental-soft);
+  color: var(--pillar-mental-ink);
+}
+
+.pillar-header {
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pillar-header.pillar-koerper {
+  background: var(--pillar-koerper-soft);
+  border-color: color-mix(in srgb, var(--pillar-koerper) 28%, var(--border-subtle));
+}
+
+.pillar-header.pillar-gesundheit {
+  background: var(--pillar-gesundheit-soft);
+  border-color: color-mix(in srgb, var(--pillar-gesundheit) 28%, var(--border-subtle));
+}
+
+.pillar-header.pillar-mental {
+  background: var(--pillar-mental-soft);
+  border-color: color-mix(in srgb, var(--pillar-mental) 28%, var(--border-subtle));
+}
+
+/* ===== Quick-Finder (Zentrale) ===== */
+.quick-finder-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.quick-finder-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.quick-finder-item:hover {
+  background: var(--bg-surface-muted);
+  border-color: var(--border-strong);
+}
+
+/* ===== Wim Hof Atmung & Sicherheitshinweis ===== */
+.safety-box {
+  background: var(--verdict-differenziert-bg);
+  color: var(--verdict-differenziert-ink);
+  border: 1px solid color-mix(in srgb, var(--verdict-differenziert-dot) 38%, transparent);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.83rem;
+  line-height: 1.46;
+}
+
+.wimhof-circle {
+  width: 144px;
+  height: 144px;
+  border-radius: 50%;
+  margin: 8px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  background: var(--pillar-gesundheit-soft);
+  color: var(--pillar-gesundheit-ink);
+  border: 2px solid var(--pillar-gesundheit);
+  transition: transform 900ms cubic-bezier(0.35, 0, 0.25, 1), background 240ms ease, border-color 240ms ease, box-shadow 300ms ease;
+}
+
+.wimhof-circle.inhale {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--pillar-gesundheit) 16%, transparent);
+}
+
+.wimhof-circle.exhale {
+  transform: scale(0.88);
+  box-shadow: none;
+}
+
+.wimhof-circle.hold {
+  transform: scale(0.96);
+  background: var(--pillar-mental-soft);
+  color: var(--pillar-mental-ink);
+  border-color: var(--pillar-mental);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--pillar-mental) 18%, transparent);
+}
+
+/* ===== Hydration Tracker ===== */
+.water-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.water-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.water-dot.filled {
+  background: var(--pillar-gesundheit);
+  border-color: var(--pillar-gesundheit);
+  color: #ffffff;
+}
+
+.water-btn {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  background: var(--pillar-gesundheit-soft);
+  color: var(--pillar-gesundheit-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: filter 140ms ease, transform 120ms ease;
+}
+
+.water-btn:hover {
+  filter: brightness(0.97);
+}
+
+.water-btn:active {
+  transform: scale(0.96);
+}

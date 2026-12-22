@@ -4,8 +4,9 @@ import { App } from '../App';
 
 function openFit() {
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Praxis' }));
-  fireEvent.click(screen.getByRole('tab', { name: 'Fit' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Körper' }));
+  fireEvent.click(screen.getByRole('tab', { name: '10-Min-Fit & Gänge' }));
+  expect(screen.getByRole('tab', { name: 'Gang-Training' })).toBeInTheDocument();
 }
 
 describe('Fit: Training & Abnehmen', () => {
@@ -35,9 +36,10 @@ describe('Fit: Training & Abnehmen', () => {
     expect(screen.getByText('00:55')).toBeInTheDocument();
   });
 
-  it('Abnehm-Rechner zeigt Plan und speichert Gewicht', () => {
-    openFit();
-    fireEvent.click(screen.getByRole('tab', { name: 'Abnehmen' }));
+  it('Abnehm-Rechner zeigt Plan unter Gesundheit → Ernährung und speichert Gewicht', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Gesundheit' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Ernährung' }));
     expect(screen.getByText('Dein Plan')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Gewicht heute in kg'), { target: { value: '79,6' } });
     fireEvent.click(screen.getByRole('button', { name: 'Eintragen' }));

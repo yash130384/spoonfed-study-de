@@ -6,12 +6,25 @@ export type VerdictType =
 
 export type Chronotype = 'frueh' | 'normal' | 'spaet';
 export type ThemePreference = 'system' | 'light' | 'dark';
-export type MainTab = 'heute' | 'wissen' | 'praxis' | 'faktencheck' | 'profil';
-export type PracticeSection = 'timer' | 'fit' | 'recall' | 'habits' | 'leben';
+export type MainTab = 'zentrale' | 'koerper' | 'gesundheit' | 'mental' | 'wissen' | 'profil';
+export type PillarId = 'koerper' | 'gesundheit' | 'mental';
+export type BodySection = 'mark-lauren' | 'pareto' | 'rest';
+export type HealthSection = 'ernaehrung' | 'wim-hof' | 'wissen';
+export type MentalSection = 'fokus' | 'erholung' | 'lernen';
+export type MentalLearnSub = 'recall' | 'habits' | 'leben';
 
 export type LinkedTool =
-  | { tab: 'praxis'; section: PracticeSection; timerMode?: TimerMode; label: string }
-  | { tab: 'heute'; anchor?: string; label: string };
+  | { tab: 'zentrale'; label: string }
+  | { tab: 'koerper'; section: BodySection; timerMode?: TimerMode; label: string }
+  | { tab: 'gesundheit'; section: HealthSection; label: string }
+  | { tab: 'mental'; section: MentalSection; learnSub?: MentalLearnSub; timerMode?: TimerMode; label: string };
+
+export interface Pillar {
+  id: PillarId;
+  name: string;
+  shortName: string;
+  description: string;
+}
 
 export interface Category {
   id: string;
@@ -38,6 +51,7 @@ export interface Citation {
 
 export interface KnowledgeModule {
   id: string;
+  pillar: PillarId;
   categoryId: string;
   title: string;
   subtitle: string;
@@ -222,6 +236,39 @@ export interface FitState {
   workoutLog: WorkoutLogEntry[];
 }
 
+export type MarkLaurenFocus = 'ganzkoerper' | 'push' | 'pull' | 'beine-rumpf';
+export type MarkLaurenMethod = 'leiter' | 'intervall' | 'supersatz' | 'zirkel';
+export type MarkLaurenLevel = 'basis' | 'standard' | 'profi';
+
+export interface MarkLaurenLogEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  focus: MarkLaurenFocus;
+  method: MarkLaurenMethod;
+  level: MarkLaurenLevel;
+  durationSeconds: number;
+  completedRounds: number;
+}
+
+export interface WimHofSessionEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  rounds: number;
+  bestRetentionSec: number;
+  coldShowerSec: number;
+  completedAt: string;
+}
+
+export interface NutritionDay {
+  date: string; // YYYY-MM-DD
+  waterGlasses: number;
+  proteinAnchor: boolean;
+  veggies: boolean;
+  wholeFoods: boolean;
+  noLateCaffeine: boolean;
+  note: string;
+}
+
 export interface AppState {
   schemaVersion: number;
   updatedAt: string;
@@ -240,5 +287,8 @@ export interface AppState {
   quizBestScore: number | null;
   plankBestSeconds: number;
   fit: FitState;
+  markLaurenLogs: MarkLaurenLogEntry[];
+  wimHofLogs: WimHofSessionEntry[];
+  nutritionCheckins: Record<string, NutritionDay>;
   hypnagogicNotes: { id: string; problem: string; insight: string; createdAt: string }[];
 }

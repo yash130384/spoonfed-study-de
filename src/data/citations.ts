@@ -521,10 +521,11 @@ export const CITATIONS: Citation[] = [
     id: 'morton-2018',
     authors: 'Morton, R. W., Murphy, K. T., McKellar, S. R. et al.',
     year: 2018,
-    title: 'A systematic review, meta-analysis and meta-regression of protein supplementation on resistance training-induced gains',
-    journal: 'British Journal of Sports Medicine, 52, 376–384',
+    title: 'A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults',
+    journal: 'British Journal of Sports Medicine, 52(6), 376–384',
     finding:
-      'Der zusätzliche Muskelnutzen höherer Proteinzufuhr flacht bei etwa 1,6 g pro kg Körpergewicht und Tag ab.',
+      'Der zusätzliche Muskelnutzen höherer Proteinzufuhr bei Krafttraining flacht bei etwa 1,6 g pro kg Körpergewicht und Tag ab.',
+    url: 'https://doi.org/10.1136/bjsports-2017-097608',
   },
   {
     id: 'hall-2011',
@@ -607,6 +608,26 @@ export const CITATIONS: Citation[] = [
     journal: 'PLOS Medicine, 7(7), e1000316',
     finding:
       '148 Studien (N > 300.000): Stabile soziale Bindungen gehen mit einer deutlich höheren Überlebenswahrscheinlichkeit einher – vergleichbar mit klassischen Gesundheitsfaktoren.',
+  },
+  {
+    id: 'kox2014',
+    authors: 'Kox, M., van Eijk, L. T., Zwaag, J. et al.',
+    year: 2014,
+    title: 'Voluntary activation of the sympathetic nervous system and attenuation of the innate immune response in humans',
+    journal: 'PNAS, 111(20), 7379–7384',
+    finding:
+      'Randomisierte Studie (N = 24): Gezielte Hyperventilation mit Atempausen, Kälteexposition und Meditation aktivierte das sympathische Nervensystem (starker Adrenalinanstieg) und dämpfte akute Entzündungsmarker nach Endotoxin-Gabe. Aussagekräftig für akute Stressregulation, jedoch eine kleine Stichprobe gesunder junger Männer.',
+    url: 'https://doi.org/10.1073/pnas.1322174111',
+  },
+  {
+    id: 'schoenfeld2017',
+    authors: 'Schoenfeld, B. J., Grgic, J., Ogborn, D. & Krieger, J. W.',
+    year: 2017,
+    title: 'Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis',
+    journal: 'Journal of Strength and Conditioning Research, 31(12), 3508–3523',
+    finding:
+      'Meta-Analyse über 21 Studien: Training mit geringeren Lasten (einschließlich Eigengewichts- oder höheren Wiederholungsbereichen) bis nahe an die muskuläre Ausbelastung erzeugt ähnliche Muskelhypertrophie wie schwere Gewichte; Maximalkraft profitiert weiter stärker von hohen Lasten.',
+    url: 'https://doi.org/10.1519/JSC.0000000000002200',
   },
 ];
 

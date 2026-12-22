@@ -1,12 +1,13 @@
 import {
   BookOpen,
+  Brain,
   Cloud,
   Download,
-  FlaskConical,
+  Dumbbell,
+  HeartPulse,
   Home,
   RefreshCw,
   ShieldAlert,
-  Timer,
   User,
   WifiOff,
   X,
@@ -16,10 +17,13 @@ import { EmergencyKitModal } from './components/EmergencyKitModal';
 import { FactCheckQuizModal } from './components/FactCheckQuizModal';
 import { ModuleDetailModal } from './components/ModuleDetailModal';
 import { MODULE_MAP } from './data/knowledge';
+import { getWeeklyYogaStats, getWeekStartIso } from './data/workoutPlan';
+import { sortedWeights } from './lib/fitness';
 import { formatDateIso, isCardDue, reviewCard } from './lib/sm2';
 import {
   createDefaultState,
   createEmptyCheckin,
+  createEmptyNutritionDay,
   loadState,
   saveState,
 } from './lib/storage';
@@ -27,18 +31,25 @@ import { getSupabaseClient, isSupabaseConfigured } from './lib/supabase';
 import { pushStateToSupabase, syncWithSupabase } from './lib/sync';
 import type {
   AppState,
+  BodySection,
   DailyCheckin,
   HabitComplexity,
+  HealthSection,
   KnowledgeModule,
   LinkedTool,
   MainTab,
+  MarkLaurenLogEntry,
+  MentalLearnSub,
+  MentalSection,
   ModuleProgress,
-  PracticeSection,
+  NutritionDay,
   TimerMode,
+  WimHofSessionEntry,
 } from './types/app';
-import { FactCheckView } from './views/FactCheckView';
+import { BodyView } from './views/BodyView';
+import { HealthView } from './views/HealthView';
 import { KnowledgeView } from './views/KnowledgeView';
-import { PracticeView } from './views/PracticeView';
+import { MentalView } from './views/MentalView';
 import { ProfileView } from './views/ProfileView';
 import { TodayView } from './views/TodayView';
 
@@ -53,17 +64,20 @@ interface AppProps {
 }
 
 const NAV_ITEMS: { id: MainTab; label: string; icon: typeof Home }[] = [
-  { id: 'heute', label: 'Heute', icon: Home },
+  { id: 'zentrale', label: 'Zentrale', icon: Home },
+  { id: 'koerper', label: 'Körper', icon: Dumbbell },
+  { id: 'gesundheit', label: 'Gesundheit', icon: HeartPulse },
+  { id: 'mental', label: 'Mental', icon: Brain },
   { id: 'wissen', label: 'Wissen', icon: BookOpen },
-  { id: 'praxis', label: 'Praxis', icon: Timer },
-  { id: 'faktencheck', label: 'Faktencheck', icon: FlaskConical },
-  { id: 'profil', label: 'Profil', icon: User },
 ];
 
 export function App({ needRefresh = false, onUpdateApp }: AppProps) {
   const [state, setState] = useState<AppState>(() => loadState());
-  const [activeTab, setActiveTab] = useState<MainTab>('heute');
-  const [practiceSection, setPracticeSection] = useState<PracticeSection>('timer');
+  const [activeTab, setActiveTab] = useState<MainTab>('zentrale');
+  const [bodySection, setBodySection] = useState<BodySection>('mark-lauren');
+  const [healthSection, setHealthSection] = useState<HealthSection>('ernaehrung');
+  const [mentalSection, setMentalSection] = useState<MentalSection>('fokus');
+  const [mentalLearnSub, setMentalLearnSub] = useState<MentalLearnSub>('recall');
   const [timerMode, setTimerMode] = useState<TimerMode>('focus');
   const [selectedModule, setSelectedModule] = useState<KnowledgeModule | null>(null);
   const [showSos, setShowSos] = useState(false);
@@ -173,15 +187,12 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
-  const mutate = useCallback(
-    (updater: (prev: AppState) => AppState) => {
-      setState((prev) => {
-        const next = updater(prev);
-        return { ...next, updatedAt: new Date().toISOString() };
-      });
-    },
-    []
-  );
+  const mutate = useCallback((updater: (prev: AppState) => AppState) => {
+    setState((prev) => {
+      const next = updater(prev);
+      return { ...next, updatedAt: new Date().toISOString() };
+    });
+  }, []);
 
   // Debounced auto-push when logged in
   useEffect(() => {
@@ -221,6 +232,33 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
     [state.cards, today]
   );
 
+  const workoutsThisWeek = useMemo(() => {
+    const weekStartIso = getWeekStartIso();
+    const markLaurenCount = state.markLaurenLogs.filter(
+      (entry) => entry.date >= weekStartIso && entry.date <= today
+    ).length;
+    const paretoCount = state.fit.workoutLog.filter(
+      (entry) => entry.date >= weekStartIso && entry.date <= today
+    ).length;
+    return markLaurenCount + paretoCount;
+  }, [state.markLaurenLogs, state.fit.workoutLog, today]);
+
+  const yogaDoneThisWeek = useMemo(
+    () => getWeeklyYogaStats(state.sessions).countThisWeek,
+    [state.sessions]
+  );
+
+  const waterGlassesToday = (
+    state.nutritionCheckins[today] ?? createEmptyNutritionDay(today)
+  ).waterGlasses;
+
+  const latestWeightKg = useMemo(() => {
+    const sorted = sortedWeights(state.fit.weightLog);
+    return sorted.length > 0 ? sorted[sorted.length - 1].kg : null;
+  }, [state.fit.weightLog]);
+
+  const wimHofSessionsCount = state.wimHofLogs.length;
+
   const getModuleProgress = (id: string): ModuleProgress =>
     state.progress[id] ?? {
       read: false,
@@ -229,19 +267,100 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
       updatedAt: '',
     };
 
+  const handleLogMarkLauren = useCallback(
+    (entry: Omit<MarkLaurenLogEntry, 'id'>) =>
+      mutate((prev) => ({
+        ...prev,
+        markLaurenLogs: [{ id: `ml-${Date.now()}`, ...entry }, ...prev.markLaurenLogs].slice(0, 200),
+      })),
+    [mutate]
+  );
+
+  const handleLogWimHof = useCallback(
+    (entry: Omit<WimHofSessionEntry, 'id'>) =>
+      mutate((prev) => ({
+        ...prev,
+        wimHofLogs: [{ id: `wh-${Date.now()}`, ...entry }, ...prev.wimHofLogs].slice(0, 200),
+      })),
+    [mutate]
+  );
+
+  const handleUpdateNutrition = useCallback(
+    (patch: Partial<NutritionDay>) =>
+      mutate((prev) => ({
+        ...prev,
+        nutritionCheckins: {
+          ...prev.nutritionCheckins,
+          [today]: {
+            ...(prev.nutritionCheckins[today] ?? createEmptyNutritionDay(today)),
+            ...patch,
+          },
+        },
+      })),
+    [mutate, today]
+  );
+
+  const handleCompleteSession = useCallback(
+    (mode: TimerMode, durationSeconds: number, note?: string) =>
+      mutate((prev) => ({
+        ...prev,
+        sessions: [
+          {
+            id: `sess-${Date.now()}`,
+            mode,
+            durationSeconds,
+            note,
+            completedAt: new Date().toISOString(),
+          },
+          ...prev.sessions,
+        ],
+      })),
+    [mutate]
+  );
+
+  const handleSavePlankBest = useCallback(
+    (seconds: number) =>
+      mutate((prev) => ({
+        ...prev,
+        plankBestSeconds: Math.max(prev.plankBestSeconds, seconds),
+      })),
+    [mutate]
+  );
+
+  const handleSaveHypnagogicNote = useCallback(
+    (problem: string, insight: string) =>
+      mutate((prev) => ({
+        ...prev,
+        hypnagogicNotes: [
+          {
+            id: `hyp-${Date.now()}`,
+            problem,
+            insight,
+            createdAt: new Date().toISOString(),
+          },
+          ...prev.hypnagogicNotes,
+        ],
+      })),
+    [mutate]
+  );
+
   const openLinkedTool = (tool: LinkedTool) => {
-    if (tool.tab === 'heute') {
-      setActiveTab('heute');
-    } else {
-      setActiveTab('praxis');
-      setPracticeSection(tool.section);
+    if (tool.tab === 'zentrale') {
+      setActiveTab('zentrale');
+    } else if (tool.tab === 'koerper') {
+      setActiveTab('koerper');
+      setBodySection(tool.section);
+      if (tool.timerMode) setTimerMode(tool.timerMode);
+    } else if (tool.tab === 'gesundheit') {
+      setActiveTab('gesundheit');
+      setHealthSection(tool.section);
+    } else if (tool.tab === 'mental') {
+      setActiveTab('mental');
+      setMentalSection(tool.section);
+      if (tool.learnSub) setMentalLearnSub(tool.learnSub);
       if (tool.timerMode) setTimerMode(tool.timerMode);
     }
-  };
-
-  const openModuleById = (moduleId: string) => {
-    const mod = MODULE_MAP[moduleId];
-    if (mod) setSelectedModule(mod);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -252,7 +371,7 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
             <img src="/favicon.svg" alt="" className="brand-mark" width={34} height={34} />
             <div className="brand-text">
               <div className="brand-name">Lernkompass</div>
-              <div className="brand-sub">SpoonFedStudy · Faktencheck</div>
+              <div className="brand-sub">Körper · Gesundheit · Mental</div>
             </div>
           </div>
           <div className="header-actions">
@@ -276,6 +395,18 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
             >
               <ShieldAlert size={18} />
             </button>
+            <button
+              type="button"
+              className={`icon-btn ${activeTab === 'profil' ? 'header-icon-active' : ''}`}
+              onClick={() => {
+                setActiveTab((prev) => (prev === 'profil' ? 'zentrale' : 'profil'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-label="Profil & Einstellungen"
+              title="Profil & Einstellungen"
+            >
+              <User size={18} />
+            </button>
           </div>
         </header>
 
@@ -292,7 +423,7 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
             </div>
           )}
 
-          {!isStandalone && !state.settings.installBannerDismissed && activeTab === 'heute' && (
+          {!isStandalone && !state.settings.installBannerDismissed && activeTab === 'zentrale' && (
             <div className="banner">
               <div className="banner-text">
                 <strong>Ohne Play Store aufs Handy</strong>
@@ -326,7 +457,7 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
             </div>
           )}
 
-          {activeTab === 'heute' && (
+          {activeTab === 'zentrale' && (
             <TodayView
               displayName={state.settings.displayName}
               chronotype={state.settings.chronotype}
@@ -335,6 +466,11 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
               checkin={todayCheckin}
               focusMinutesToday={focusMinutesToday}
               dueCardsCount={dueCardsCount}
+              workoutsThisWeek={workoutsThisWeek}
+              yogaDoneThisWeek={yogaDoneThisWeek}
+              waterGlassesToday={waterGlassesToday}
+              latestWeightKg={latestWeightKg}
+              wimHofSessionsCount={wimHofSessionsCount}
               onUpdateSupergoal={(next) => mutate((prev) => ({ ...prev, supergoal: next }))}
               onAddTask={(title, impact, energy, isVip) =>
                 mutate((prev) => ({
@@ -377,66 +513,93 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
                   },
                 }))
               }
-              onQuickStartFocus={() => {
-                setTimerMode('focus');
-                setPracticeSection('timer');
-                setActiveTab('praxis');
-              }}
-              onQuickStartRecall={() => {
-                setPracticeSection('recall');
-                setActiveTab('praxis');
-              }}
-            />
-          )}
-
-          {activeTab === 'wissen' && (
-            <KnowledgeView
-              progressMap={state.progress}
-              quizBestScore={state.quizBestScore}
+              onOpenTool={openLinkedTool}
               onSelectModule={(mod) => setSelectedModule(mod)}
-              onOpenQuiz={() => setShowQuiz(true)}
+              onOpenKnowledge={() => {
+                setActiveTab('wissen');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
           )}
 
-          {activeTab === 'praxis' && (
-            <PracticeView
-              section={practiceSection}
+          {activeTab === 'koerper' && (
+            <BodyView
+              section={bodySection}
               timerMode={timerMode}
               state={state}
-              onChangeSection={setPracticeSection}
-              onCompleteSession={(mode, durationSeconds, note) =>
+              progressMap={state.progress}
+              onChangeSection={setBodySection}
+              onLogMarkLauren={handleLogMarkLauren}
+              onChangeFit={(patch) =>
+                mutate((prev) => ({ ...prev, fit: { ...prev.fit, ...patch } }))
+              }
+              onLogWorkout={(entry) =>
                 mutate((prev) => ({
                   ...prev,
+                  fit: {
+                    ...prev.fit,
+                    workoutLog: [{ id: `wk-${Date.now()}`, ...entry }, ...prev.fit.workoutLog].slice(
+                      0,
+                      200
+                    ),
+                  },
                   sessions: [
                     {
                       id: `sess-${Date.now()}`,
-                      mode,
-                      durationSeconds,
-                      note,
+                      mode: 'workout' as const,
+                      durationSeconds: entry.seconds,
+                      note: `Gang ${entry.gear}${entry.power ? ' Power' : ''}`,
                       completedAt: new Date().toISOString(),
                     },
                     ...prev.sessions,
                   ],
                 }))
               }
-              onSavePlankBest={(seconds) =>
-                mutate((prev) => ({
-                  ...prev,
-                  plankBestSeconds: Math.max(prev.plankBestSeconds, seconds),
-                }))
+              onCompleteSession={handleCompleteSession}
+              onSavePlankBest={handleSavePlankBest}
+              onSaveHypnagogicNote={handleSaveHypnagogicNote}
+              onSelectModule={(mod) => setSelectedModule(mod)}
+            />
+          )}
+
+          {activeTab === 'gesundheit' && (
+            <HealthView
+              section={healthSection}
+              state={state}
+              progressMap={state.progress}
+              onChangeSection={setHealthSection}
+              onUpdateNutrition={handleUpdateNutrition}
+              onLogWimHof={handleLogWimHof}
+              onChangeFit={(patch) =>
+                mutate((prev) => ({ ...prev, fit: { ...prev.fit, ...patch } }))
               }
-              onSaveHypnagogicNote={(problem, insight) =>
+              onSelectModule={(mod) => setSelectedModule(mod)}
+            />
+          )}
+
+          {activeTab === 'mental' && (
+            <MentalView
+              section={mentalSection}
+              learnSub={mentalLearnSub}
+              timerMode={timerMode}
+              state={state}
+              todayCheckin={todayCheckin}
+              progressMap={state.progress}
+              onChangeSection={setMentalSection}
+              onChangeLearnSub={setMentalLearnSub}
+              onCompleteSession={handleCompleteSession}
+              onSavePlankBest={handleSavePlankBest}
+              onSaveHypnagogicNote={handleSaveHypnagogicNote}
+              onUpdateCheckin={(patch) =>
                 mutate((prev) => ({
                   ...prev,
-                  hypnagogicNotes: [
-                    {
-                      id: `hyp-${Date.now()}`,
-                      problem,
-                      insight,
-                      createdAt: new Date().toISOString(),
+                  checkins: {
+                    ...prev.checkins,
+                    [today]: {
+                      ...(prev.checkins[today] ?? createEmptyCheckin(today)),
+                      ...patch,
                     },
-                    ...prev.hypnagogicNotes,
-                  ],
+                  },
                 }))
               }
               onReviewCard={(cardId, quality) =>
@@ -571,38 +734,24 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
                   rewards: prev.rewards.filter((r) => r.id !== id),
                 }))
               }
-              onChangeFit={(patch) =>
-                mutate((prev) => ({ ...prev, fit: { ...prev.fit, ...patch } }))
-              }
-              onLogWorkout={(entry) =>
-                mutate((prev) => ({
-                  ...prev,
-                  fit: {
-                    ...prev.fit,
-                    workoutLog: [{ id: `wk-${Date.now()}`, ...entry }, ...prev.fit.workoutLog].slice(0, 200),
-                  },
-                  sessions: [
-                    {
-                      id: `sess-${Date.now()}`,
-                      mode: 'workout' as const,
-                      durationSeconds: entry.seconds,
-                      note: `Gang ${entry.gear}${entry.power ? ' Power' : ''}`,
-                      completedAt: new Date().toISOString(),
-                    },
-                    ...prev.sessions,
-                  ],
-                }))
-              }
               onUpdateBirthYear={(birthYear) =>
                 mutate((prev) => ({
                   ...prev,
                   settings: { ...prev.settings, birthYear },
                 }))
               }
+              onSelectModule={(mod) => setSelectedModule(mod)}
             />
           )}
 
-          {activeTab === 'faktencheck' && <FactCheckView onOpenModule={openModuleById} />}
+          {activeTab === 'wissen' && (
+            <KnowledgeView
+              progressMap={state.progress}
+              quizBestScore={state.quizBestScore}
+              onSelectModule={(mod) => setSelectedModule(mod)}
+              onOpenQuiz={() => setShowQuiz(true)}
+            />
+          )}
 
           {activeTab === 'profil' && (
             <ProfileView
@@ -736,10 +885,14 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
             onFinish={(score) =>
               mutate((prev) => ({
                 ...prev,
-                quizBestScore: prev.quizBestScore === null ? score : Math.max(prev.quizBestScore, score),
+                quizBestScore:
+                  prev.quizBestScore === null ? score : Math.max(prev.quizBestScore, score),
               }))
             }
-            onOpenModule={openModuleById}
+            onOpenModule={(moduleId) => {
+              const mod = MODULE_MAP[moduleId];
+              if (mod) setSelectedModule(mod);
+            }}
             onClose={() => setShowQuiz(false)}
           />
         )}

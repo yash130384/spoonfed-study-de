@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { CITATIONS, CITATION_MAP } from '../data/citations';
 import { MYTH_COMPARISONS } from '../data/factChecks';
-import { CATEGORIES, CATEGORY_MAP, getVerdictCounts, KNOWLEDGE_MODULES, MODULE_MAP } from '../data/knowledge';
+import {
+  CATEGORIES,
+  CATEGORY_MAP,
+  getVerdictCounts,
+  KNOWLEDGE_MODULES,
+  MODULE_MAP,
+  PILLARS,
+} from '../data/knowledge';
 import { QUIZ_QUESTIONS } from '../data/quiz';
 import { createStarterFlashcards } from '../data/starterCards';
 
 describe('Wissensdatenbank & Faktenprüfung Integrität', () => {
-  it('enthält 8 Säulen und genau 30 eindeutige Wissensmodule', () => {
+  it('enthält 3 Säulen, 8 Kategorien und genau 33 eindeutige Wissensmodule', () => {
+    expect(PILLARS).toHaveLength(3);
     expect(CATEGORIES).toHaveLength(8);
-    expect(KNOWLEDGE_MODULES).toHaveLength(30);
+    expect(KNOWLEDGE_MODULES).toHaveLength(33);
     const ids = new Set(KNOWLEDGE_MODULES.map((m) => m.id));
     expect(ids.size).toBe(KNOWLEDGE_MODULES.length);
   });
@@ -21,12 +29,14 @@ describe('Wissensdatenbank & Faktenprüfung Integrität', () => {
     expect(counts.korrigiert).toBeGreaterThan(0);
     expect(
       counts.bestaetigt + counts.differenziert + counts.praxismodell + counts.korrigiert
-    ).toBe(30);
+    ).toBe(33);
   });
 
-  it('verknüpft jedes Modul mit valider Kategorie, YouTube-IDs, Primärquellen und deutschen Texten', () => {
+  it('verknüpft jedes Modul mit valider Säule, Kategorie, optionalen YouTube-IDs, Primärquellen und deutschen Texten', () => {
     const validVerdicts = new Set(['bestaetigt', 'differenziert', 'praxismodell', 'korrigiert']);
+    const validPillars = new Set(['koerper', 'gesundheit', 'mental']);
     for (const mod of KNOWLEDGE_MODULES) {
+      expect(validPillars.has(mod.pillar), `Ungültige Säule in ${mod.id}`).toBe(true);
       expect(CATEGORY_MAP[mod.categoryId], `Ungültige Kategorie in ${mod.id}`).toBeDefined();
       expect(validVerdicts.has(mod.verdict)).toBe(true);
       expect(mod.title.trim().length).toBeGreaterThan(5);
@@ -34,7 +44,7 @@ describe('Wissensdatenbank & Faktenprüfung Integrität', () => {
       expect(mod.factCheckSummary.trim().length).toBeGreaterThan(20);
       expect(mod.factCheckPoints.length).toBeGreaterThanOrEqual(2);
       expect(mod.actionSteps.length).toBeGreaterThanOrEqual(3);
-      expect(mod.sourceVideos.length).toBeGreaterThanOrEqual(1);
+      expect(mod.sourceVideos.length).toBeGreaterThanOrEqual(0);
       for (const vid of mod.sourceVideos) {
         expect(vid.videoId).toMatch(/^[A-Za-z0-9_-]{11}$/);
       }
