@@ -93,6 +93,7 @@ export function PracticeView({
           initialMode={timerMode}
           plankBestSeconds={state.plankBestSeconds}
           hypnagogicNotes={state.hypnagogicNotes}
+          sessions={state.sessions}
           onCompleteSession={onCompleteSession}
           onSavePlankBest={onSavePlankBest}
           onSaveHypnagogicNote={onSaveHypnagogicNote}

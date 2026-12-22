@@ -48,14 +48,36 @@ export function ProfileView({
   onResetAll,
 }: ProfileViewProps) {
   const [installOs, setInstallOs] = useState<'android' | 'ios'>('android');
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'magic'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authMsg, setAuthMsg] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [localGuestActive, setLocalGuestActive] = useState(false);
   const [backupMsg, setBackupMsg] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const formatAuthError = (msg: string): string => {
+    const lower = msg.toLowerCase();
+    if (lower.includes('invalid login credentials')) {
+      return 'E-Mail oder Passwort stimmt nicht.';
+    }
+    if (lower.includes('email not confirmed')) {
+      return 'E-Mail noch nicht bestätigt. Prüfe dein Postfach oder nutze „Direkt anmelden“.';
+    }
+    if (lower.includes('user already registered')) {
+      return 'Diese E-Mail ist bereits registriert. Bitte melde dich an.';
+    }
+    if (lower.includes('rate limit') || lower.includes('too many requests')) {
+      return 'Zu viele E-Mail-Anfragen. Nutze stattdessen „Direkt anmelden“.';
+    }
+    if (lower.includes('anonymous sign-ins are disabled')) {
+      return 'Anonymer Cloud-Login ist deaktiviert – du bist stattdessen lokal angemeldet!';
+    }
+    return msg;
+  };
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,18 +85,68 @@ export function ProfileView({
     if (!supabase) return;
     setAuthBusy(true);
     setAuthMsg('');
+    setNeedsConfirmation(false);
     try {
       if (authMode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        setAuthMsg(error ? error.message : 'Erfolgreich angemeldet.');
-      } else {
-        const { error } = await supabase.auth.signUp({ email, password });
+        setAuthMsg(error ? formatAuthError(error.message) : 'Erfolgreich angemeldet!');
+      } else if (authMode === 'magic') {
+        const { error } = await supabase.auth.signInWithOtp({ email });
         setAuthMsg(
           error
-            ? error.message
-            : 'Konto angelegt! Bitte prüfe ggf. deine Bestätigungs-E-Mail.'
+            ? formatAuthError(error.message)
+            : 'Magic Link gesendet! Prüfe dein E-Mail-Postfach (auch Spam).'
         );
+      } else {
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) {
+          setAuthMsg(formatAuthError(error.message));
+        } else if (data.session) {
+          setAuthMsg('Konto erstellt & direkt angemeldet!');
+        } else {
+          setNeedsConfirmation(true);
+          setAuthMsg('Konto angelegt! Bitte bestätige deine E-Mail (auch Spam prüfen).');
+        }
       }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    const supabase = getSupabaseClient();
+    if (!supabase || !email) return;
+    setAuthBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({ type: 'signup', email });
+      setAuthMsg(
+        error
+          ? formatAuthError(error.message)
+          : 'Bestätigungs-E-Mail wurde erneut gesendet.'
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleDirectLogin = async () => {
+    setAuthBusy(true);
+    setAuthMsg('');
+    setNeedsConfirmation(false);
+    try {
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        const { error } = await supabase.auth.signInAnonymously();
+        if (!error) {
+          setAuthMsg('Direkt als Gast in der Cloud angemeldet!');
+          return;
+        }
+      }
+      if (!state.settings.displayName.trim()) {
+        onUpdateSettings({ displayName: 'Lern-Gast' });
+      }
+      setLocalGuestActive(true);
+      setAuthMsg('Direkt lokal angemeldet! Alle Funktionen sind sofort verfügbar.');
     } finally {
       setAuthBusy(false);
     }
@@ -270,56 +342,115 @@ export function ProfileView({
               </button>
             </div>
           </>
-        ) : (
-          <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div className="segmented cols-2">
-              <button
-                type="button"
-                className={authMode === 'login' ? 'active' : ''}
-                onClick={() => setAuthMode('login')}
-              >
-                Anmelden
-              </button>
-              <button
-                type="button"
-                className={authMode === 'signup' ? 'active' : ''}
-                onClick={() => setAuthMode('signup')}
-              >
-                Konto erstellen
-              </button>
-            </div>
-            <div className="field">
-              <label htmlFor="auth-email">E-Mail</label>
-              <input
-                id="auth-email"
-                type="email"
-                required
-                className="input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="auth-pass">Passwort</label>
-              <input
-                id="auth-pass"
-                type="password"
-                required
-                minLength={6}
-                className="input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="btn btn-primary btn-full" disabled={authBusy}>
-              {authBusy
-                ? 'Bitte warten…'
-                : authMode === 'login'
-                  ? 'Anmelden & syncen'
-                  : 'Registrieren'}
-            </button>
+        ) : localGuestActive ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <p className="muted">
+              Direkt angemeldet als <strong>{state.settings.displayName || 'Lern-Gast'}</strong>{' '}
+              (Lokal). Alle Funktionen sind sofort nutzbar.
+            </p>
             {authMsg && <p className="small-note">{authMsg}</p>}
-          </form>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setLocalGuestActive(false);
+                setAuthMsg('');
+              }}
+            >
+              Mit E-Mail / Cloud-Konto anmelden
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-full"
+              onClick={handleDirectLogin}
+              disabled={authBusy}
+            >
+              ⚡ Direkt anmelden (ohne E-Mail)
+            </button>
+
+            <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="segmented cols-3">
+                <button
+                  type="button"
+                  className={authMode === 'login' ? 'active' : ''}
+                  onClick={() => {
+                    setAuthMode('login');
+                    setNeedsConfirmation(false);
+                  }}
+                >
+                  Anmelden
+                </button>
+                <button
+                  type="button"
+                  className={authMode === 'signup' ? 'active' : ''}
+                  onClick={() => {
+                    setAuthMode('signup');
+                    setNeedsConfirmation(false);
+                  }}
+                >
+                  Registrieren
+                </button>
+                <button
+                  type="button"
+                  className={authMode === 'magic' ? 'active' : ''}
+                  onClick={() => {
+                    setAuthMode('magic');
+                    setNeedsConfirmation(false);
+                  }}
+                >
+                  Magic Link
+                </button>
+              </div>
+              <div className="field">
+                <label htmlFor="auth-email">E-Mail</label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  className="input"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              {authMode !== 'magic' && (
+                <div className="field">
+                  <label htmlFor="auth-pass">Passwort</label>
+                  <input
+                    id="auth-pass"
+                    type="password"
+                    required
+                    minLength={6}
+                    className="input"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+              )}
+              <button type="submit" className="btn btn-primary btn-full" disabled={authBusy}>
+                {authBusy
+                  ? 'Bitte warten…'
+                  : authMode === 'login'
+                    ? 'Anmelden & syncen'
+                    : authMode === 'magic'
+                      ? 'Magic Link senden'
+                      : 'Registrieren'}
+              </button>
+              {needsConfirmation && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-full"
+                  onClick={handleResendConfirmation}
+                  disabled={authBusy}
+                >
+                  Bestätigungs-E-Mail erneut senden
+                </button>
+              )}
+              {authMsg && <p className="small-note">{authMsg}</p>}
+            </form>
+          </div>
         )}
       </section>
 

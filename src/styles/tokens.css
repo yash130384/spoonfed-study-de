@@ -13,15 +13,19 @@
   --text-secondary: hsl(220, 12%, 40%);
   --text-muted: hsl(220, 10%, 52%);
 
-  /* Primär- & Sekundär-Akzente */
-  --accent-primary: hsl(172, 58%, 27%);
-  --accent-primary-hover: hsl(172, 60%, 22%);
-  --accent-primary-soft: hsl(170, 38%, 92%);
-  --accent-primary-ink: hsl(172, 62%, 19%);
+  /* Primär- & Sekundär-Akzente (frisch & lebendig) */
+  --accent-primary: hsl(168, 72%, 34%);
+  --accent-primary-hover: hsl(168, 76%, 28%);
+  --accent-primary-soft: hsl(166, 55%, 91%);
+  --accent-primary-ink: hsl(168, 74%, 22%);
+  --accent-gradient: linear-gradient(135deg, hsl(168, 74%, 36%), hsl(194, 78%, 40%));
 
-  --accent-secondary: hsl(24, 72%, 46%);
-  --accent-secondary-soft: hsl(26, 75%, 93%);
-  --accent-secondary-ink: hsl(22, 74%, 30%);
+  --accent-secondary: hsl(18, 86%, 54%);
+  --accent-secondary-soft: hsl(20, 88%, 93%);
+  --accent-secondary-ink: hsl(16, 82%, 34%);
+
+  --bg-glow: radial-gradient(circle at 12% 0%, hsla(168, 70%, 50%, 0.08), transparent 42%),
+    radial-gradient(circle at 88% 8%, hsla(18, 86%, 58%, 0.08), transparent 38%);
 
   /* Faktencheck Verdict Tokens (WCAG AA+) */
   --verdict-bestaetigt-bg: hsl(152, 42%, 91%);
@@ -55,10 +59,10 @@
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Abstände & Radien */
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
   --radius-pill: 999px;
 
   --app-max-width: 520px;

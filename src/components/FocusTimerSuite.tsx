@@ -1,12 +1,28 @@
 import { Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { playGentleGong } from '../lib/audio';
-import type { TimerMode } from '../types/app';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  getWeeklyYogaStats,
+  getWorkoutPlan,
+  type KettlebellWeight,
+  type WorkoutEquipMode,
+  type YogaFlowVariant,
+  type YogaLevel,
+} from '../data/workoutPlan';
+import {
+  playCountdownTick,
+  playExerciseSwitchCue,
+  playGentleGong,
+  playRestStartCue,
+  playWorkStartCue,
+} from '../lib/audio';
+import type { StudySession, TimerMode } from '../types/app';
+import { WorkoutPosterPanel } from './WorkoutPosterPanel';
 
 interface FocusTimerSuiteProps {
   initialMode: TimerMode;
   plankBestSeconds: number;
   hypnagogicNotes: { id: string; problem: string; insight: string; createdAt: string }[];
+  sessions?: StudySession[];
   onCompleteSession: (mode: TimerMode, durationSeconds: number, note?: string) => void;
   onSavePlankBest: (seconds: number) => void;
   onSaveHypnagogicNote: (problem: string, insight: string) => void;
@@ -21,14 +37,6 @@ const MODE_LABELS: { id: TimerMode; label: string }[] = [
   { id: 'plank', label: 'Plank' },
 ];
 
-const WORKOUT_STATIONS = [
-  { name: 'Kniebeugen / Ausfallschritte', hint: 'Unterkörper & Knochenreserve (saubere Tiefe)', seconds: 120 },
-  { name: 'Liegestütze (ggf. Wand / Knie)', hint: 'Brust, Schultern & Rumpfspannung', seconds: 120 },
-  { name: 'Rudern / Rückenstrecker', hint: 'Zugkette & aufrechte Haltung', seconds: 120 },
-  { name: 'Einbeinstand / Balance', hint: 'Reflexive Kraft & Sturzprophylaxe', seconds: 120 },
-  { name: 'Lockeres Intervall / Hampelmann', hint: 'Puls hoch, Kreislauf & BDNF-Impuls', seconds: 120 },
-];
-
 function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
   const min = Math.floor(s / 60);
@@ -40,6 +48,7 @@ export function FocusTimerSuite({
   initialMode,
   plankBestSeconds,
   hypnagogicNotes,
+  sessions = [],
   onCompleteSession,
   onSavePlankBest,
   onSaveHypnagogicNote,
@@ -56,6 +65,21 @@ export function FocusTimerSuite({
   const [problem, setProblem] = useState('');
   const [insight, setInsight] = useState('');
 
+  // 10-Min-Fit / 12-Min-Yoga Workout Poster State
+  const weeklyYoga = useMemo(() => getWeeklyYogaStats(sessions), [sessions]);
+  const [workoutEquipMode, setWorkoutEquipMode] = useState<WorkoutEquipMode>('full');
+  const [singleKbWeight, setSingleKbWeight] = useState<KettlebellWeight>(16);
+  const [yogaLevel, setYogaLevel] = useState<YogaLevel>('flow');
+  const [yogaVariantOverride, setYogaVariantOverride] = useState<YogaFlowVariant | null>(null);
+  const yogaVariant = yogaVariantOverride ?? weeklyYoga.recommendedVariant;
+
+  const workoutPlan = useMemo(
+    () => getWorkoutPlan(workoutEquipMode, singleKbWeight, yogaLevel, yogaVariant),
+    [workoutEquipMode, singleKbWeight, yogaLevel, yogaVariant]
+  );
+  const isYogaMode = workoutEquipMode === 'yoga';
+  const totalStations = workoutPlan.stations.length;
+
   const targetSeconds = (() => {
     if (mode === 'focus') {
       if (phase === 'break') return focusPreset === 25 ? 5 * 60 : focusPreset === 50 ? 10 * 60 : 20 * 60;
@@ -64,7 +88,7 @@ export function FocusTimerSuite({
     if (mode === 'nap') return napPreset * 60;
     if (mode === 'hypnagogic') return 8 * 60;
     if (mode === 'urge') return 3 * 60;
-    if (mode === 'workout') return 10 * 60;
+    if (mode === 'workout') return isYogaMode ? 12 * 60 : 10 * 60;
     return Math.max(60, plankBestSeconds + 5);
   })();
 
@@ -87,7 +111,11 @@ export function FocusTimerSuite({
             setPhase('work');
             return 0;
           }
-          onCompleteSession(mode, targetSeconds);
+          onCompleteSession(
+            mode,
+            targetSeconds,
+            mode === 'workout' ? workoutPlan.modeLabel : undefined
+          );
           setStatusMessage(
             mode === 'hypnagogic'
               ? 'Sanftes Aufwachen! Notiere jetzt sofort deine ersten Bilder oder Ideen unten.'
@@ -95,11 +123,33 @@ export function FocusTimerSuite({
           );
           return targetSeconds;
         }
+
+        if (mode === 'workout') {
+          const stationIdx = Math.min(workoutPlan.stations.length - 1, Math.floor(next / 120));
+          const secInBlock = next % 120;
+          const switchSec = workoutPlan.stations[stationIdx]?.switchAtSec ?? 35;
+
+          if (secInBlock === 0) {
+            playWorkStartCue();
+          } else if (secInBlock === switchSec) {
+            playExerciseSwitchCue();
+          } else if (!isYogaMode && secInBlock === 60) {
+            playRestStartCue();
+          } else if (
+            (!isYogaMode && (secInBlock === 57 || secInBlock === 58 || secInBlock === 59)) ||
+            secInBlock === 117 ||
+            secInBlock === 118 ||
+            secInBlock === 119
+          ) {
+            playCountdownTick();
+          }
+        }
+
         return next;
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [running, mode, phase, targetSeconds, focusPreset, onCompleteSession]);
+  }, [running, mode, phase, targetSeconds, focusPreset, workoutPlan, isYogaMode, onCompleteSession]);
 
   const switchMode = (nextMode: TimerMode) => {
     setMode(nextMode);
@@ -109,13 +159,38 @@ export function FocusTimerSuite({
     setStatusMessage('');
   };
 
-  const displaySeconds = mode === 'plank' ? elapsed : Math.max(0, targetSeconds - elapsed);
-  const progressRatio = mode === 'plank' ? Math.min(1, elapsed / targetSeconds) : Math.min(1, elapsed / targetSeconds);
+  const currentStationIdx = Math.min(
+    totalStations - 1,
+    Math.floor(elapsed / 120)
+  );
+  const workoutSecInBlock = elapsed % 120;
+  const workoutIsWork = isYogaMode ? true : workoutSecInBlock < 60;
+  const workoutSwitchAt = workoutPlan.stations[currentStationIdx]?.switchAtSec ?? 35;
+  const workoutIsSecondEx = workoutIsWork && workoutSecInBlock >= workoutSwitchAt;
+  const workoutPhaseRemaining =
+    elapsed >= targetSeconds
+      ? 0
+      : isYogaMode
+        ? 60 - (workoutSecInBlock % 60)
+        : workoutIsWork
+          ? 60 - workoutSecInBlock
+          : 120 - workoutSecInBlock;
+
+  const displaySeconds =
+    mode === 'plank'
+      ? elapsed
+      : mode === 'workout'
+        ? workoutPhaseRemaining
+        : Math.max(0, targetSeconds - elapsed);
+  const progressRatio =
+    mode === 'workout'
+      ? elapsed >= targetSeconds
+        ? 1
+        : (60 - workoutPhaseRemaining) / 60
+      : Math.min(1, elapsed / targetSeconds);
   const radius = 92;
   const circumference = 2 * Math.PI * radius;
   const strokeOffset = circumference * (1 - progressRatio);
-
-  const currentStationIdx = Math.min(WORKOUT_STATIONS.length - 1, Math.floor(elapsed / 120));
   const halfPlankTarget = Math.max(15, Math.round(targetSeconds / 2));
 
   const savePlank = () => {
@@ -162,7 +237,7 @@ export function FocusTimerSuite({
               {mode === 'nap' && 'Wissenschaftlicher Power-Nap'}
               {mode === 'hypnagogic' && 'Hypnagogik N1-Sitzung'}
               {mode === 'urge' && 'Urge Surfing (Impuls-Welle)'}
-              {mode === 'workout' && '10-Min-Pareto-Workout'}
+              {mode === 'workout' && workoutPlan.title}
               {mode === 'plank' && 'Plank-Protokoll (+5 Sek.)'}
             </h2>
             <p className="small-note">
@@ -170,7 +245,10 @@ export function FocusTimerSuite({
               {mode === 'nap' && '10 Min. = beste sofortige Wachheit ohne Trägheit (Brooks & Lack 2006).'}
               {mode === 'hypnagogic' && '8 Min. Dämmerphase mit sanftem Offline-Gong (Lacaux et al. 2021).'}
               {mode === 'urge' && '3 Min. Drang beobachten, ohne reflexartig nachzugeben (Marlatt).'}
-              {mode === 'workout' && '5 Stationen à 2 Min. · Alle ~2 Wochen sanft steigern.'}
+              {mode === 'workout' &&
+                (isYogaMode
+                  ? '6 Flow-Stationen à 2 Min. (12 Min.) · Wechselnder Flow A/B in 3 Stufen · 2×/Woche als Ziel.'
+                  : '5 Stationen à 2 Min. (60s Arbeit / 60s Pause) · Akustisches Wechsel- & Pausensignal.')}
               {mode === 'plank' &&
                 (plankBestSeconds > 0
                   ? `Bester Wert: ${plankBestSeconds} Sek. · Ziel heute: ${plankBestSeconds + 5} Sek.`
@@ -272,7 +350,21 @@ export function FocusTimerSuite({
                       ? 'Einatmen (4 Sek.)'
                       : 'Ausatmen (6 Sek.)'
                     : mode === 'workout'
-                      ? `Station ${currentStationIdx + 1}/5`
+                      ? elapsed >= targetSeconds
+                        ? 'Geschafft!'
+                        : !running && elapsed === 0
+                          ? `Station 1/${totalStations} · Bereit`
+                          : isYogaMode
+                            ? workoutIsSecondEx
+                              ? `Station ${currentStationIdx + 1}/${totalStations} · FLOW B`
+                              : `Station ${currentStationIdx + 1}/${totalStations} · FLOW A`
+                            : !workoutIsWork
+                              ? `Station ${currentStationIdx + 1}/${totalStations} · PAUSE`
+                              : workoutIsSecondEx
+                                ? currentStationIdx === totalStations - 1
+                                  ? `Station ${totalStations}/${totalStations} · ENDSPURT!`
+                                  : `Station ${currentStationIdx + 1}/${totalStations} · ÜBUNG B!`
+                                : `Station ${currentStationIdx + 1}/${totalStations} · ARBEIT`
                       : phase === 'break'
                         ? 'Pause'
                         : running
@@ -288,6 +380,9 @@ export function FocusTimerSuite({
               className="btn btn-primary"
               onClick={() => {
                 setStatusMessage('');
+                if (mode === 'workout' && !running && elapsed === 0) {
+                  playWorkStartCue();
+                }
                 setRunning((prev) => !prev);
               }}
             >
@@ -321,23 +416,50 @@ export function FocusTimerSuite({
         </div>
 
         {mode === 'workout' && (
-          <div className="station-grid">
-            {WORKOUT_STATIONS.map((st, idx) => (
-              <div key={st.name} className={`station-row ${idx === currentStationIdx && elapsed > 0 ? 'active' : ''}`}>
-                <div>
-                  <div style={{ fontWeight: 600 }}>
-                    {idx + 1}. {st.name}
-                  </div>
-                  <div className="small-note">{st.hint}</div>
-                </div>
-                <span className="mono small-note">2:00</span>
-              </div>
-            ))}
-            <p className="small-note">
-              Hinweis: 10 Min./Tag sind ein starker Einstieg; die WHO empfiehlt insgesamt 150–300 Min. moderate
-              bzw. 75–150 Min. intensive Bewegung + 2× Krafttraining pro Woche.
+          <div className="workout-live-cue">
+            <span className="mono small-note">
+              Restzeit gesamt: {formatClock(Math.max(0, targetSeconds - elapsed))}
+            </span>
+            <p className="small-note" style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
+              {workoutIsWork || elapsed === 0
+                ? workoutPlan.stations[currentStationIdx]?.timerCue
+                : currentStationIdx < totalStations - 1
+                  ? `Durchatmen & wechseln → Gleich folgt: ${workoutPlan.stations[currentStationIdx + 1]?.title}`
+                  : 'Letzte Pause – gleich geschafft!'}
             </p>
           </div>
+        )}
+
+        {mode === 'workout' && (
+          <WorkoutPosterPanel
+            mode={workoutEquipMode}
+            singleWeight={singleKbWeight}
+            yogaLevel={yogaLevel}
+            yogaVariant={yogaVariant}
+            weeklyYoga={weeklyYoga}
+            plan={workoutPlan}
+            activeStationIdx={currentStationIdx}
+            isTimerActive={running || elapsed > 0}
+            onChangeMode={(next) => {
+              if ((next === 'yoga') !== isYogaMode) {
+                setRunning(false);
+                setElapsed(0);
+                setStatusMessage('');
+              }
+              setWorkoutEquipMode(next);
+            }}
+            onChangeSingleWeight={(w) => setSingleKbWeight(w)}
+            onChangeYogaLevel={(lvl) => setYogaLevel(lvl)}
+            onChangeYogaVariant={(variant) => setYogaVariantOverride(variant)}
+            onLogExternalYoga={() => {
+              onCompleteSession('workout', 12 * 60, 'Yoga: Externes Training abgehakt');
+              setStatusMessage('Externes Yoga (12+ Min.) für diese Woche abgehakt!');
+            }}
+            onJumpToStation={(idx) => {
+              setElapsed(idx * 120);
+              setStatusMessage('');
+            }}
+          />
         )}
 
         {mode === 'hypnagogic' && (

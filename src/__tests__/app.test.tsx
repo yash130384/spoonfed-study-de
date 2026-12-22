@@ -102,4 +102,22 @@ describe('Lernkompass UI-Integration', () => {
     fireEvent.click(screen.getByRole('tab', { name: /iPhone \/ iPad/i }));
     expect(screen.getByText(/Zum Home-Bildschirm/i)).toBeInTheDocument();
   });
+
+  it('unterstützt den 12-Min-Yoga-Modus mit Wechsel-Flows, 3 Stufen und externem Abhaken', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Praxis' }));
+    fireEvent.click(screen.getByRole('tab', { name: '10-Min-Fit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yoga 12′' }));
+
+    expect(screen.getByText(/12-Minuten Yoga · Tag A: Rücken, Hüfte & Haltung/i)).toBeInTheDocument();
+    expect(screen.getByText('2×/Woche Yoga-Ziel: 0 / 2')).toBeInTheDocument();
+    expect(screen.getByText('Restzeit gesamt: 12:00')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Stufe 3 · Power/i }));
+    expect(screen.getByText(/Prone Y-T-W-Pulls im Wechsel/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Externes Yoga heute abhaken/i }));
+    expect(screen.getByText('2×/Woche Yoga-Ziel: 1 / 2')).toBeInTheDocument();
+    expect(screen.getByText(/12-Minuten Yoga · Tag B: Kraft-Flow, Core & Balance/i)).toBeInTheDocument();
+  });
 });
