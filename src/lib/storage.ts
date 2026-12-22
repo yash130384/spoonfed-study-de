@@ -1,5 +1,6 @@
 import { createStarterFlashcards } from '../data/starterCards';
 import type { AppState, DailyCheckin } from '../types/app';
+import { createDefaultFit, mergeFit } from './fitness';
 import { addDaysIso, formatDateIso } from './sm2';
 
 export const STORAGE_KEY = 'lernkompass_state_v1';
@@ -140,6 +141,7 @@ export function createDefaultState(): AppState {
     },
     quizBestScore: null,
     plankBestSeconds: 0,
+    fit: createDefaultFit(),
     hypnagogicNotes: [],
   };
 }
@@ -189,6 +191,7 @@ export function mergeWithDefaults(input: Partial<AppState>): AppState {
         ? input.plankBestSeconds
         : 0,
     quizBestScore: typeof input.quizBestScore === 'number' ? input.quizBestScore : null,
+    fit: mergeFit(input.fit),
   };
 }
 

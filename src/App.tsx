@@ -571,6 +571,28 @@ export function App({ needRefresh = false, onUpdateApp }: AppProps) {
                   rewards: prev.rewards.filter((r) => r.id !== id),
                 }))
               }
+              onChangeFit={(patch) =>
+                mutate((prev) => ({ ...prev, fit: { ...prev.fit, ...patch } }))
+              }
+              onLogWorkout={(entry) =>
+                mutate((prev) => ({
+                  ...prev,
+                  fit: {
+                    ...prev.fit,
+                    workoutLog: [{ id: `wk-${Date.now()}`, ...entry }, ...prev.fit.workoutLog].slice(0, 200),
+                  },
+                  sessions: [
+                    {
+                      id: `sess-${Date.now()}`,
+                      mode: 'workout' as const,
+                      durationSeconds: entry.seconds,
+                      note: `Gang ${entry.gear}${entry.power ? ' Power' : ''}`,
+                      completedAt: new Date().toISOString(),
+                    },
+                    ...prev.sessions,
+                  ],
+                }))
+              }
               onUpdateBirthYear={(birthYear) =>
                 mutate((prev) => ({
                   ...prev,

@@ -7,7 +7,7 @@ export type VerdictType =
 export type Chronotype = 'frueh' | 'normal' | 'spaet';
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type MainTab = 'heute' | 'wissen' | 'praxis' | 'faktencheck' | 'profil';
-export type PracticeSection = 'timer' | 'recall' | 'habits' | 'leben';
+export type PracticeSection = 'timer' | 'fit' | 'recall' | 'habits' | 'leben';
 
 export type LinkedTool =
   | { tab: 'praxis'; section: PracticeSection; timerMode?: TimerMode; label: string }
@@ -183,6 +183,45 @@ export interface AppSettings {
   installBannerDismissed: boolean;
 }
 
+export type TrainingGear = 1 | 2 | 3 | 4;
+
+export interface BodyProfile {
+  sex: 'm' | 'w';
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  targetKg: number;
+  /** PAL-Faktor (Aktivitätslevel) 1.2–1.9 */
+  activity: number;
+  /** gewünschtes Tagesdefizit in kcal */
+  deficitKcal: number;
+}
+
+export interface WeightEntry {
+  date: string; // YYYY-MM-DD
+  kg: number;
+}
+
+export interface WorkoutLogEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  gear: TrainingGear;
+  power: boolean;
+  stationIds: string[];
+  seconds: number;
+}
+
+export interface FitState {
+  gear: TrainingGear;
+  power: boolean;
+  selectedStations: string[];
+  workSeconds: number;
+  restSeconds: number;
+  body: BodyProfile;
+  weightLog: WeightEntry[];
+  workoutLog: WorkoutLogEntry[];
+}
+
 export interface AppState {
   schemaVersion: number;
   updatedAt: string;
@@ -200,5 +239,6 @@ export interface AppState {
   emergencyKit: EmergencyKit;
   quizBestScore: number | null;
   plankBestSeconds: number;
+  fit: FitState;
   hypnagogicNotes: { id: string; problem: string; insight: string; createdAt: string }[];
 }

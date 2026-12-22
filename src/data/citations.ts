@@ -491,6 +491,51 @@ export const CITATIONS: Citation[] = [
       'Leicht beschäftigende Routinetätigkeiten (z. B. Duschen, Gehen) erlauben produktives Gedankenwandern und fördern kreative Lösungsideen.',
   },
   {
+    id: 'bickel-2011',
+    authors: 'Bickel, C. S., Cross, J. M. & Bamman, M. M.',
+    year: 2011,
+    title: 'Exercise Dosing to Retain Resistance Training Adaptations in Young and Older Adults',
+    journal: 'Medicine & Science in Sports & Exercise, 43(7), 1177–1187',
+    finding:
+      'Nach 16 Wochen Krafttraining blieben die Anpassungen bei jungen und älteren Erwachsenen auch bei einem Neuntel bis einem Drittel des Trainingsumfangs weitgehend erhalten (bei Älteren war die Erhaltung der Muskelgröße schwächer).',
+  },
+  {
+    id: 'flann-2011',
+    authors: 'Flann, K. L., LaStayo, P. C., McClain, D. A. et al.',
+    year: 2011,
+    title: 'Muscle damage and muscle remodeling: no pain, no gain?',
+    journal: 'Journal of Experimental Biology, 214, 674–679',
+    finding:
+      'Eine Gruppe mit schrittweisem Einstieg (kaum Muskelschäden) erzielte ähnliche Anpassungen wie die Gruppe mit starkem Muskelkater – Muskelschaden ist keine Voraussetzung für Wachstum.',
+  },
+  {
+    id: 'stamatakis-2022',
+    authors: 'Stamatakis, E., Ahmadi, M. N., Gill, J. M. R. et al.',
+    year: 2022,
+    title: 'Association of wearable device-measured vigorous intermittent lifestyle physical activity with mortality',
+    journal: 'Nature Medicine, 28, 2521–2529',
+    finding:
+      'Bei ~25.000 Erwachsenen ohne Freizeitsport war ein Mittel von ~4,4 Min. kurzer intensiver Alltagsaktivität pro Tag mit etwa 26–30 % geringerer Gesamtsterblichkeit assoziiert (Beobachtungsstudie).',
+  },
+  {
+    id: 'morton-2018',
+    authors: 'Morton, R. W., Murphy, K. T., McKellar, S. R. et al.',
+    year: 2018,
+    title: 'A systematic review, meta-analysis and meta-regression of protein supplementation on resistance training-induced gains',
+    journal: 'British Journal of Sports Medicine, 52, 376–384',
+    finding:
+      'Der zusätzliche Muskelnutzen höherer Proteinzufuhr flacht bei etwa 1,6 g pro kg Körpergewicht und Tag ab.',
+  },
+  {
+    id: 'hall-2011',
+    authors: 'Hall, K. D., Sacks, G., Chandramohan, D. et al.',
+    year: 2011,
+    title: 'Quantification of the effect of energy imbalance on bodyweight',
+    journal: 'The Lancet, 378, 826–837',
+    finding:
+      'Die starre „3.500 kcal/7.700 kcal = 1 Pfund/kg“-Regel überschätzt langfristigen Gewichtsverlust, weil sich der Energieverbrauch beim Abnehmen anpasst.',
+  },
+  {
     id: 'islam-2022',
     authors: 'Islam, H., Gibala, M. J. & Little, J. P.',
     year: 2022,

@@ -277,13 +277,12 @@ export const KNOWLEDGE_PART_2: KnowledgeModule[] = [
   {
     id: 'pareto-workout-neat',
     categoryId: 'koerper',
-    title: '10-Min-Pareto-Workout & NEAT im Alltag',
+    title: 'Abnehmen & NEAT im Alltag („20 lbs durch Nichtstun“)',
     subtitle: 'Warum kurze Ganzkörper-Einheiten großartig sind – und „20 lbs durch Nichtstun“ Clickbait.',
     readMinutes: 5,
     verdict: 'differenziert',
     verdictLabel: 'Differenziert',
     sourceVideos: [
-      { title: 'The Science-Based 10-min Workout That Fixes Everything', videoId: 'fjFi72HDEh8' },
       { title: 'You can lose 20 lbs doing basically NOTHING', videoId: 'kYcHoH9Yh3Y' },
     ],
     videoSummary:
@@ -300,9 +299,40 @@ export const KNOWLEDGE_PART_2: KnowledgeModule[] = [
       'Steigere alle 2 Wochen eine Station behutsam (saubere Technik geht vor Tempo).',
       'Kombiniere es über die Woche mit zügigem Gehen oder Radfahren, um die WHO-Empfehlungen zu erreichen.',
     ],
-    linkedTool: { tab: 'praxis', section: 'timer', timerMode: 'workout', label: '10-Min-Pareto-Workout starten' },
+    linkedTool: { tab: 'praxis', section: 'fit', label: 'Abnehm-Rechner & Gewichtsverlauf öffnen' },
     citationIds: ['islam-2022', 'levine-1999', 'saeidifard-2018', 'who-2020'],
     keywords: ['workout', '10 minuten', 'pareto', 'neat', 'stehpult', 'abnehmen', '20 lbs', 'exercise snacks', 'who'],
+  },
+  {
+    id: 'pareto-10min-training',
+    categoryId: 'koerper',
+    title: 'Das 10-Minuten-Pareto-Workout & das Gang-System',
+    subtitle: '5 Stationen, 4 Gänge, 4 Mythen – was an dem Video stimmt und wo es Grenzen gibt.',
+    readMinutes: 7,
+    verdict: 'differenziert',
+    verdictLabel: 'Differenziert',
+    sourceVideos: [{ title: 'The Science-Based 10-min Workout That Fixes Everything', videoId: 'fjFi72HDEh8' }],
+    videoSummary:
+      'George räumt zuerst vier Trainingsmythen ab (viel Zeit nötig, „No pain, no gain“, Dehnen nötig, Muskeln gehen sofort verloren). Dann stellt er die „kinetische Steuer“ (kleine Bewegungsregeln im Alltag, VILPA) vor und baut ein 10-Minuten-Workout aus 5 Stationen: Jungle Monkey (Klimmzug, Dead Hang, Knieheben), Thick Thighs Matter (Split Squat, Mountain Climbers), The Dive (Pike-Liegestütz, Seitstütz mit Seestern), The Backpack (horizontales Rudern, Hamstring Curls) und Burpees. Je Station 1 Min. Arbeit + 1 Min. Pause. Das Gang-System macht es durchhaltbar: Gang 1 = 1 Wdh. je Station, Gang 2 = Erhaltungsdosis, Gang 3 = Standard (normal oder Power), Gang 4 = Wachstumsdosis (alle ~2 Wochen steigern).',
+    factCheckSummary:
+      'Die Kernideen sind gut gestützt: kurze, regelmäßige Ganzkörper-Einheiten, Muskelerhalt mit kleiner Dosis und progressive Steigerung. Einzelne Zahlen im Video sind Beobachtungsdaten oder stammen aus Studien, die ich nicht alle im Original prüfen konnte.',
+    factCheckPoints: [
+      'Bestätigt (Erhaltungsdosis): In Bickel et al. (2011) hielten junge und ältere Erwachsene ihre Trainingsanpassungen auch bei nur einem Neuntel des Trainingsumfangs weitgehend. Das gilt für den Erhalt – für Aufbau braucht es weiterhin Steigerung (Gang 4).',
+      'Bestätigt (Muskelkater ≠ Wachstum): In einer 8-Wochen-Untersuchung (Flann et al. 2011) zeigte die Gruppe mit schrittweisem Einstieg kaum Muskelschäden und gewann trotzdem ähnlich viel Kraft/Größe. Muskelkater ist kein Qualitätsmerkmal.',
+      'Differenziert (VILPA): Stamatakis et al. (2022, Nature Medicine) fanden bei ~25.000 Nicht-Sportlern mit Aktivitätsarmband ca. 26–30 % geringere Gesamtsterblichkeit ab ~4,4 Min. intensiver Alltagsbewegung pro Tag. Das ist eine Beobachtungsstudie (Zusammenhang, kein Beweis für Ursache und Wirkung).',
+      'Nicht eigenständig geprüft: Die im Video genannte Meta-Analyse 2023 (55 Studien, >2.700 Personen), wonach Krafttraining die Beweglichkeit ähnlich gut verbessert wie separates Dehnen, konnte ich nicht im Original verifizieren. Plausibel, aber bitte nicht als Gewissheit werten.',
+      'Praxismodell: Die Namen der Stationen und das Gang-System sind Georges eigenes Konzept, keine Studienprotokolle. Die Zeitvorgaben für Gang 2 und Gang 4 in dieser App sind Vorschläge von uns und anpassbar.',
+      'Einordnung: 10 Min. sind ein guter Start, ersetzen aber nicht die WHO-Empfehlung (150–300 Min. moderate Aktivität/Woche plus 2× Krafttraining). Als Abnehm-Methode allein reicht das Workout nicht – entscheidend ist ein Kaloriendefizit (siehe Abnehm-Rechner).',
+    ],
+    actionSteps: [
+      'Öffne Praxis → Fit → Training, wähle deinen Gang für heute und die Stationen, die du mit deinem Equipment machen kannst.',
+      'Starte den Timer: 5 Stationen mit Arbeit/Pause (anpassbar). An schlechten Tagen reicht Gang 1 (1 Wiederholung je Station).',
+      'Prüfe alle ~2 Wochen, ob Gang 3 leichter geworden ist, und wechsle dann zu Gang 4 (mehr Wdh., schwerere Variante, Gewicht).',
+      'Nutze die kinetische Steuer im Alltag: z. B. 5 Kniebeugen, bevor du dich setzt.',
+    ],
+    linkedTool: { tab: 'praxis', section: 'fit', label: 'Gang-Training & Timer öffnen' },
+    citationIds: ['bickel-2011', 'flann-2011', 'stamatakis-2022', 'islam-2022', 'who-2020'],
+    keywords: ['workout', 'pareto', 'gang', 'gear', 'klimmzug', 'burpee', 'vilpa', 'muskelkater', 'dehnen', 'kraft', 'training', 'jungle monkey'],
   },
   {
     id: 'morgenroutine-kalte-dusche',

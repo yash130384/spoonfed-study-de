@@ -6,9 +6,9 @@ import { QUIZ_QUESTIONS } from '../data/quiz';
 import { createStarterFlashcards } from '../data/starterCards';
 
 describe('Wissensdatenbank & Faktenprüfung Integrität', () => {
-  it('enthält 8 Säulen und genau 29 eindeutige Wissensmodule', () => {
+  it('enthält 8 Säulen und genau 30 eindeutige Wissensmodule', () => {
     expect(CATEGORIES).toHaveLength(8);
-    expect(KNOWLEDGE_MODULES).toHaveLength(29);
+    expect(KNOWLEDGE_MODULES).toHaveLength(30);
     const ids = new Set(KNOWLEDGE_MODULES.map((m) => m.id));
     expect(ids.size).toBe(KNOWLEDGE_MODULES.length);
   });
@@ -21,7 +21,7 @@ describe('Wissensdatenbank & Faktenprüfung Integrität', () => {
     expect(counts.korrigiert).toBeGreaterThan(0);
     expect(
       counts.bestaetigt + counts.differenziert + counts.praxismodell + counts.korrigiert
-    ).toBe(29);
+    ).toBe(30);
   });
 
   it('verknüpft jedes Modul mit valider Kategorie, YouTube-IDs, Primärquellen und deutschen Texten', () => {
